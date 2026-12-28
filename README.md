@@ -12,7 +12,7 @@ The release of the source code does not affect the licensing of the game data fi
 
 This contains a version of the code from *before* Nightdive Studios took over, and hired the great Ryan C. Gordon to [fix and update the port](https://www.patreon.com/posts/15286078). It therefore does not contain any of the fixes within.
 
-It does not contain any of the data files for the game, including graphics, sounds, story text, and the headers/compression dictionaries needed to load them.
+It does not contain any of the data files of the Steam version. The ``keendr13/`` directory contains the DOS shareware release v1.13, which is not covered by the GPL: see ``keendr13/license.doc`` for its terms.
 
 It also is missing some of the later code from the Windows version, so it currently builds only on Linux and macOS. It also does not contain the actual Steam integration code, which required the Valve Steam SDK. There's a null backend for that in ``kd_stat_null.c``, originally the Steam backend was in ``kd_stat_steam.cpp``.
 
@@ -24,12 +24,25 @@ On macOS, the dependencies can be installed with Homebrew: ``brew install cmake 
 
 Compiling it should be straightforward:
 
-	mkdir build
-	cd build
-	cmake ..
 	make
 
-Once compiled, it needs to be in a directory with the datafiles from the Steam version:
+This runs CMake in the ``build/`` directory. Use ``make install`` to install the game to ``/usr/local/bin``, and ``make clean; make debug; make`` for a debug build.
+
+The result, ``build/KDreams``, needs no data files at run time. The build converts the data of the DOS shareware release v1.13, which is in the ``keendr13/`` directory, and links it into the executable. The credits screens and the CGA mode are not available with this data.
+
+## Using other data
+
+To embed the data files from the Steam version instead:
+
+	cmake -Bbuild -DKDREAMS_DATA_DIR=<directory with the Steam files>
+	make
+
+To load the data files at run time from the current directory, rather than embedding them:
+
+	cmake -Bbuild -DKDREAMS_EMBED=OFF
+	make
+
+The Steam version consists of these data files:
 
 * ``CONTEXT.KDR``
 * ``EGADICT.CGA``
@@ -48,24 +61,7 @@ Once compiled, it needs to be in a directory with the datafiles from the Steam v
 * ``SOUNDHHD.KDR``
 * ``STORY.KDR``
 
-## Using the DOS shareware version's data
-
-The data files of the DOS shareware release v1.13 can be converted with the ``kdconvert`` tool, which is built along with the game:
-
-	./kdconvert <directory with the DOS files> <output directory>
-	cd <output directory>
-	<build directory>/KDreams
-
-This extracts the files that were embedded in ``KDREAMS.EXE`` and renders the PC speaker and AdLib sound effects. Other DOS versions are not supported. The credits screens and the CGA mode are not available with this data.
-
-## Embedding the data
-
-The data files can also be linked into the executable, which then needs no data files at run time:
-
-	cmake -DKDREAMS_DATA_DIR=<directory with the converted or Steam files> ..
-	make
-
-Such an executable contains the copyrighted game data, so the licence of the source code does not cover it as a whole.
+The ``kdconvert`` tool, built along with the game, converts the DOS shareware files to the same format: ``build/kdconvert <directory with the DOS files> <output directory>``. It extracts the files that were embedded in ``KDREAMS.EXE`` and renders the PC speaker and AdLib sound effects. Other DOS versions are not supported.
 
 There are various modding tools available which could be able to create or modify files in these formats: they're all compatible with the original DOS game, with the following exceptions:
 

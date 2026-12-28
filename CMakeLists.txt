@@ -98,14 +98,7 @@ SDL2::SDL2
 m
 )
 
-# Optionally link the game's data files into the executable.
-set(KDREAMS_DATA_DIR "" CACHE PATH
-	"Directory with the data files to embed in KDreams (empty: load them at run time)")
-if (KDREAMS_DATA_DIR)
-	enable_language(ASM)
-	include(cmake/EmbedData.cmake)
-	embed_data(KDreams "${KDREAMS_DATA_DIR}")
-endif()
+install(TARGETS KDreams RUNTIME DESTINATION bin)
 
 # Converts the DOS shareware v1.13 data files to the format used here.
 add_executable(kdconvert
@@ -114,3 +107,17 @@ tools/nuked_opl3.h
 tools/nuked_opl3.c
 sounds/jhuff.c
 )
+
+# By default, convert the DOS data in keendr13/ and link it into the executable.
+option(KDREAMS_EMBED "Embed the data files in KDreams, instead of loading them at run time" ON)
+set(KDREAMS_DATA_DIR "" CACHE PATH
+	"Directory with other data files to embed, in the Steam format (empty: use keendr13)")
+if (KDREAMS_EMBED)
+	enable_language(ASM)
+	include(cmake/EmbedData.cmake)
+	if (KDREAMS_DATA_DIR)
+		embed_data(KDreams "${KDREAMS_DATA_DIR}")
+	else()
+		embed_dos_data(KDreams "${CMAKE_SOURCE_DIR}/keendr13")
+	endif()
+endif()

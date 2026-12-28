@@ -9,23 +9,22 @@ SDL2/OpenGL port of the DOS game *Commander Keen in Keen Dreams*. GPLv2+ C (`gnu
 Needs SDL2, OpenGL and GLEW (macOS: `brew install cmake sdl2 glew`). Supported platforms are Linux and macOS, including arm64.
 
 ```sh
-mkdir build && cd build
-cmake ..
-make
+make                            # configures and builds in build/
+make clean; make debug; make    # debug build
 ```
+
+The top-level `Makefile` only wraps CMake. Never run `cmake .` at the top level: an in-source build overwrites it.
 
 There are no tests and no linter. An AddressSanitizer build is a useful substitute: pass `-DCMAKE_C_FLAGS="-fsanitize=address,undefined"`. Reports of misaligned access are expected, as the engine uses packed structs and casts data files directly; anything else is a real problem.
 
-The game must be run from a directory containing the Steam version's data files (full list in README.md), which are opened by relative path and are not in this repository. Data from the DOS shareware release v1.13 can be converted:
+By default the build runs `kdconvert` on the DOS shareware v1.13 files in `keendr13/` and links the result into `KDreams`, which then runs from any directory and ignores external data files. Alternatives (remembered in the CMake cache):
 
-```sh
-build/kdconvert <dos-dir> <output-dir>
-cd <output-dir> && <path-to>/build/KDreams /WINDOWED
-```
+- `-DKDREAMS_DATA_DIR=<dir>`: embed files in the Steam format from `<dir>` instead.
+- `-DKDREAMS_EMBED=OFF`: load the files from the current directory at run time (list in README.md).
 
 `tools/kdconvert.c` unpacks the headers embedded in the DOS EXE and renders the sounds, so the game itself only knows the Steam formats. The converted data has no CGA files and no credits screens; the game treats both as optional.
 
-Configuring with `-DKDREAMS_DATA_DIR=<dir>` links the data files into the executable instead (`cmake/EmbedData.cmake`); it then ignores external ones. The setting is remembered in the CMake cache; set it to empty to undo. Always open data files with `CA_OpenDataFile()`, which handles both cases and returns an ordinary file descriptor (for embedded data, by way of an unlinked temporary file).
+Always open data files with `CA_OpenDataFile()`, which handles both embedded and external data and returns an ordinary file descriptor (for embedded data, by way of an unlinked temporary file). The embedding is in `cmake/EmbedData.cmake`.
 
 Useful arguments: `/WINDOWED`, `/NOASPECT`, `/NOGLCARD` (no-shader GL fallback). The `/?` text is out of date; the real options are the `ParmStrings` arrays in `id_vw.c`, `id_in.c` and `id_rf.c`. `/TEDLEVEL` in `id_us.c` has no effect, because `US_TextScreen()` is never called. To reach a level directly, use the debug keys in `DebugKeys()` in `kd_main.c`: hold F10 and press W to warp, G for god mode, I for items.
 
