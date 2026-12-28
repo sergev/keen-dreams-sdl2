@@ -102,6 +102,8 @@ void CAL_ShiftSprite (unsigned segment,unsigned source,unsigned dest,
 boolean CA_FarRead (int handle, byte  *dest, long length);
 boolean CA_FarWrite (int handle, byte  *source, long length);
 boolean CA_LoadFile (char *filename, memptr *ptr);
+int CA_OpenDataFile (const char *name);
+int CA_OpenTempFile (void);
 
 long CA_RLEWCompress (word *source, int length, word  *dest,
   word rlewtag);

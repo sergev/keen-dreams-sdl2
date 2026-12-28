@@ -98,6 +98,15 @@ SDL2::SDL2
 m
 )
 
+# Optionally link the game's data files into the executable.
+set(KDREAMS_DATA_DIR "" CACHE PATH
+	"Directory with the data files to embed in KDreams (empty: load them at run time)")
+if (KDREAMS_DATA_DIR)
+	enable_language(ASM)
+	include(cmake/EmbedData.cmake)
+	embed_data(KDreams "${KDREAMS_DATA_DIR}")
+endif()
+
 # Converts the DOS shareware v1.13 data files to the format used here.
 add_executable(kdconvert
 tools/kdconvert.c

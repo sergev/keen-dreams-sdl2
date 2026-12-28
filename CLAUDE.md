@@ -25,6 +25,8 @@ cd <output-dir> && <path-to>/build/KDreams /WINDOWED
 
 `tools/kdconvert.c` unpacks the headers embedded in the DOS EXE and renders the sounds, so the game itself only knows the Steam formats. The converted data has no CGA files and no credits screens; the game treats both as optional.
 
+Configuring with `-DKDREAMS_DATA_DIR=<dir>` links the data files into the executable instead (`cmake/EmbedData.cmake`); it then ignores external ones. The setting is remembered in the CMake cache; set it to empty to undo. Always open data files with `CA_OpenDataFile()`, which handles both cases and returns an ordinary file descriptor (for embedded data, by way of an unlinked temporary file).
+
 Useful arguments: `/WINDOWED`, `/NOASPECT`, `/NOGLCARD` (no-shader GL fallback). The `/?` text is out of date; the real options are the `ParmStrings` arrays in `id_vw.c`, `id_in.c` and `id_rf.c`. `/TEDLEVEL` in `id_us.c` has no effect, because `US_TextScreen()` is never called. To reach a level directly, use the debug keys in `DebugKeys()` in `kd_main.c`: hold F10 and press W to warp, G for god mode, I for items.
 
 ## Architecture

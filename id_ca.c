@@ -157,6 +157,89 @@ off_t CAL_filelength(int fd)
 	fstat(fd, &filestats);
 	return filestats.st_size;
 }
+#ifndef _MSC_VER
+/*
+============================
+=
+= CA_OpenTempFile
+=
+= Opens a nameless temporary file, which vanishes when it is closed.
+= Returns -1 on failure
+=
+============================
+*/
+
+int CA_OpenTempFile (void)
+{
+	int	fd;
+#ifdef __APPLE__
+	// No /dev/shm here, so use the per-user temporary directory.
+	char path[1024];
+	const char *tmpdir = getenv("TMPDIR");
+	snprintf(path, sizeof(path), "%s/kdreams-XXXXXX", tmpdir ? tmpdir : "/tmp");
+#else
+	char path[] = "/dev/shm/kdreams-XXXXXX";
+#endif
+
+	fd = mkstemp(path);
+	if (fd != -1 && unlink(path))
+	{
+		close(fd);
+		return -1;
+	}
+	return fd;
+}
+#endif
+
+/*
+============================
+=
+= CA_OpenDataFile
+=
+= Opens one of the game's data files for reading. Returns -1 if there is none.
+=
+= If the data is embedded in the executable (see CMakeLists.txt), it never looks
+= at external files. All users read from file handles, so give them one by way
+= of a temporary file.
+=
+============================
+*/
+
+#ifdef KDREAMS_EMBED_DATA
+typedef struct
+{
+	const char	*name;
+	const byte	*start,*end;
+} embeddedfile;
+extern const embeddedfile	embeddedfiles[];	// generated, ends with a NULL name
+
+int CA_OpenDataFile (const char *name)
+{
+	const embeddedfile	*f;
+	int	fd;
+
+	for (f = embeddedfiles;f->name;f++)
+	{
+		if (stricmp(f->name,name))
+			continue;
+		fd = CA_OpenTempFile ();
+		if (fd == -1)
+			Quit ("Can't create a temporary file!");
+		if (!CA_FarWrite (fd,(byte *)f->start,f->end - f->start)
+		|| lseek(fd,0,SEEK_SET) == -1)
+			Quit ("Can't write a temporary file!");
+		return fd;
+	}
+	errno = ENOENT;
+	return -1;
+}
+#else
+int CA_OpenDataFile (const char *name)
+{
+	return open(name,O_RDONLY | O_BINARY);
+}
+#endif
+
 /*
 ============================
 =
@@ -442,9 +525,7 @@ void CAL_SetupGrFile (void)
 // load ???dict.ext (huffman dictionary for graphics files)
 //
 
-	if ((handle = open(GREXT"DICT."EXTENSION,
-//	if ((handle = open("KDREAMS.EGA",
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile(GREXT"DICT."EXTENSION)) == -1)
 		Quit ("Can't open KDREAMS.EGA!");
 
 	read(handle, &grhuffman, sizeof(grhuffman));
@@ -455,8 +536,7 @@ void CAL_SetupGrFile (void)
 //
 	MM_GetPtr ((memptr)&grstarts,(NUMCHUNKS+1)*4);
 
-	if ((handle = open(GREXT"HEAD."EXTENSION,
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile(GREXT"HEAD."EXTENSION)) == -1)
 		Quit ("Can't open "GREXT"HEAD."EXTENSION"!");
 
 	CA_FarRead(handle, (memptr)grstarts, (NUMCHUNKS+1)*4);
@@ -469,8 +549,8 @@ void CAL_SetupGrFile (void)
 //
 // Open the graphics file, leaving it open until the game is finished
 //
-//	grhandle = open(GREXT"GRAPH."EXTENSION, O_RDONLY | O_BINARY); NOLAN
-	grhandle = open("KDREAMS.EGA", O_RDONLY | O_BINARY);
+//	grhandle = CA_OpenDataFile(GREXT"GRAPH."EXTENSION); NOLAN
+	grhandle = CA_OpenDataFile("KDREAMS.EGA");
 	if (grhandle == -1)
 		Quit ("Cannot open KDREAMS.EGA!");
 
@@ -525,9 +605,7 @@ void CAL_SetupGrFileCGA (void)
 // load ???dict.ext (huffman dictionary for graphics files)
 //
 
-	if ((handle = open(GREXT"DICT.CGA",
-//	if ((handle = open("KDREAMS.EGA",
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile(GREXT"DICT.CGA")) == -1)
 		Quit ("Can't open EGADICT.CGA!");
 
 	read(handle, &grhuffman, sizeof(grhuffman));
@@ -538,8 +616,7 @@ void CAL_SetupGrFileCGA (void)
 //
 	MM_GetPtr ((memptr)&grstarts,(NUMCHUNKS+1)*4);
 
-	if ((handle = open(GREXT"HEAD.CGA",
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile(GREXT"HEAD.CGA")) == -1)
 		Quit ("Can't open "GREXT"HEAD.CGA!");
 
 	CA_FarRead(handle, (memptr)grstarts, (NUMCHUNKS+1)*4);
@@ -552,8 +629,8 @@ void CAL_SetupGrFileCGA (void)
 //
 // Open the graphics file, leaving it open until the game is finished
 //
-//	grhandle = open(GREXT"GRAPH."EXTENSION, O_RDONLY | O_BINARY); NOLAN
-	grhandle = open("KDREAMS.CGA", O_RDONLY | O_BINARY);
+//	grhandle = CA_OpenDataFile(GREXT"GRAPH."EXTENSION); NOLAN
+	grhandle = CA_OpenDataFile("KDREAMS.CGA");
 	if (grhandle == -1)
 		Quit ("Cannot open KDREAMS.CGA!");
 
@@ -608,9 +685,7 @@ void CAL_SetupMapFile (void)
 // load maphead.ext (offsets and tileinfo for map file)
 //
 #ifndef MAPHEADERLINKED
-	if ((handle = open("MAPHEAD."EXTENSION,
-//	if ((handle = open("KDREAMS.MAP",
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile("MAPHEAD."EXTENSION)) == -1)
 		Quit ("Can't open KDREAMS.MAP!");
 	length = CAL_filelength(handle);
 	MM_GetPtr ((memptr)&tinf,length);
@@ -620,7 +695,7 @@ void CAL_SetupMapFile (void)
 //
 // load mapdict.ext (huffman tree)
 //
-	if ((handle = open("MAPDICT."EXTENSION, O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile("MAPDICT."EXTENSION)) == -1)
 		Quit ("Can't open MAPDICT."EXTENSION"!");
 	length = CAL_filelength(handle);
 	//assert(length == 1020);
@@ -639,12 +714,10 @@ void CAL_SetupMapFile (void)
 // open the data file
 //
 #if defined(MAPHEADERLINKED) || defined(MAPSCOMPRESSED)
-	if ((maphandle = open("KDREAMS.MAP",
-		 O_RDONLY)) == -1)
+	if ((maphandle = CA_OpenDataFile("KDREAMS.MAP")) == -1)
 		Quit ("Can't open KDREAMS.MAP!");
 #else
-	if ((maphandle = open("MAPTEMP."EXTENSION,
-		 O_RDONLY)) == -1)
+	if ((maphandle = CA_OpenDataFile("MAPTEMP."EXTENSION)) == -1)
 		Quit ("Can't open MAPTEMP."EXTENSION"!");
 #endif
 }
@@ -671,12 +744,10 @@ void CAL_SetupAudioFile (void)
 //
 #ifndef AUDIOHEADERLINKED
 #ifdef AUDIOCOMPRESSED
-	if ((handle = open("SOUNDHHD."EXTENSION,
-		 O_RDONLY)) == -1)
+	if ((handle = CA_OpenDataFile("SOUNDHHD."EXTENSION)) == -1)
 		Quit ("Can't open SOUNDHHD."EXTENSION"!");
 #else
-	if ((handle = open("SOUNDHED."EXTENSION,
-		 O_RDONLY)) == -1)
+	if ((handle = CA_OpenDataFile("SOUNDHED."EXTENSION)) == -1)
 		Quit ("Can't open SOUNDHED."EXTENSION"!");
 #endif
 	length = CAL_filelength(handle);
@@ -687,7 +758,7 @@ void CAL_SetupAudioFile (void)
 //
 // load audiodct.ext (huffman tree)
 //
-	if ((handle = open("SOUNDDCT."EXTENSION, O_RDONLY | O_BINARY)) == -1)
+	if ((handle = CA_OpenDataFile("SOUNDDCT."EXTENSION)) == -1)
 		Quit ("Can't open SOUNDDCT."EXTENSION"!");
 	length = CAL_filelength(handle);
 	//assert(length >= 1020);
@@ -704,13 +775,11 @@ void CAL_SetupAudioFile (void)
 // open the data file
 //
 #if !defined(AUDIOHEADERLINKED) && !defined(AUDIOCOMPRESSED)
-	if ((audiohandle = open("SOUNDT."EXTENSION,
-		 O_RDONLY | O_BINARY)) == -1)
+	if ((audiohandle = CA_OpenDataFile("SOUNDT."EXTENSION)) == -1)
 		Quit ("Can't open SOUNDT."EXTENSION"!");
 #else
-//	if ((audiohandle = open("AUDIO."EXTENSION,	NOLAN
-	if ((audiohandle = open("KDREAMS.SND",
-		 O_RDONLY | O_BINARY)) == -1)
+//	if ((audiohandle = CA_OpenDataFile("AUDIO."EXTENSION,	NOLAN
+	if ((audiohandle = CA_OpenDataFile("KDREAMS.SND")) == -1)
 		Quit ("Can't open KDREAMS.SND!");
 #endif
 }
@@ -1106,7 +1175,7 @@ boolean CA_HaveCGAFiles (void)
 
 	for (i = 0;i < 3;i++)
 	{
-		if ((handle = open(names[i],O_RDONLY | O_BINARY)) == -1)
+		if ((handle = CA_OpenDataFile(names[i])) == -1)
 			return false;
 		close(handle);
 	}

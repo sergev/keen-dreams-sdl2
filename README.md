@@ -58,6 +58,15 @@ The data files of the DOS shareware release v1.13 can be converted with the ``kd
 
 This extracts the files that were embedded in ``KDREAMS.EXE`` and renders the PC speaker and AdLib sound effects. Other DOS versions are not supported. The credits screens and the CGA mode are not available with this data.
 
+## Embedding the data
+
+The data files can also be linked into the executable, which then needs no data files at run time:
+
+	cmake -DKDREAMS_DATA_DIR=<directory with the converted or Steam files> ..
+	make
+
+Such an executable contains the copyrighted game data, so the licence of the source code does not cover it as a whole.
+
 There are various modding tools available which could be able to create or modify files in these formats: they're all compatible with the original DOS game, with the following exceptions:
 
 * The CGA files are actually EGA files containing only the CGA colours.

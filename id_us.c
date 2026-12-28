@@ -2679,7 +2679,7 @@ extern	char	far gametext,far context,far story;
 			Quit("Bad help button number");
 		}
 
-		if ((file = open(name,O_RDONLY | O_BINARY)) == -1)
+		if ((file = CA_OpenDataFile(name)) == -1)
 			USL_HandleError(errno);
 		else
 		{

@@ -349,7 +349,7 @@ memptr LoadLIBFile(char *LibName,char *FileName,memptr *MemPtr)
 	// OPEN SOFTLIB FILE
 	//
 
-	if ((handle = open(LibName,O_RDONLY | O_BINARY, S_IREAD)) == -1)
+	if ((handle = CA_OpenDataFile(LibName)) == -1)
 		return(NULL);
 
 
