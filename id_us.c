@@ -2824,17 +2824,19 @@ USL_CtlDLButtonCustom(UserCall call,word i,word n)
 			{
 				if (USL_LoadGame)
 					if (!USL_LoadGame(file))
-						USL_HandleError(err = errno);
+					{
+						// The game in progress is already overwritten
+						abortgame = true;
+						USL_HandleError(err = EIO);
+					}
 			}
 			else
-				USL_HandleError(err = errno);
+				USL_HandleError(err = EIO);	// short reads don't set errno
 			close(file);
 		}
 		else
 			USL_HandleError(err = errno);
-		if (err)
-			abortgame = true;
-		else
+		if (!err)
 			loadedgame = true;
 		game->present = true;
 
@@ -3589,13 +3591,14 @@ US_ControlPanel(void)
 		USL_DoHit(0,0);
 
 	ResumeGame = false;
+	abortgame = false;
 	done = false;
 	FlushHelp = true;
 	lastx = lasty = -1;
 	while
 	(
 		(restartgame == gd_Continue)
-	&&	!(done || loadedgame || ResumeGame)
+	&&	!(done || loadedgame || abortgame || ResumeGame)
 	)
 	{
 		IN_PumpEvents();

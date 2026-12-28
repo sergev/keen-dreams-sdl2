@@ -374,7 +374,7 @@ uint16_t	StateToInt (statetype *state);
 statetype	*IntToState (uint16_t state);
 
 boolean	WriteObjStruct (int file, objtype *obj);
-void	ReadObjStruct (int file, objtype *obj);
+boolean	ReadObjStruct (int file, objtype *obj);
 
 
 /////////////////////////////////////////////////////////////////////////////

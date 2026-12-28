@@ -249,12 +249,15 @@ static boolean WriteBytes(int file, const void *data, int length)
 	return false;
 }
 
-// By the time these values are read, the previous game is already gone,
-// so there is nothing to return to if the file is damaged.
+static boolean readok;		// cleared when any of the reads below fails
+
 static void ReadBytes(int file, void *data, int length)
 {
 	if (read(file, data, length) != length)
-		Quit("Saved game is damaged!");
+	{
+		memset(data, 0, length);
+		readok = false;
+	}
 }
 
 boolean WriteI16(int file, int16_t i)
@@ -810,8 +813,11 @@ boolean WriteObjStruct(int file, objtype *obj)
 	return ok;
 }
 
-void ReadObjStruct(int file, objtype *obj)
+// Returns false if the file is truncated
+boolean ReadObjStruct(int file, objtype *obj)
 {
+	readok = true;
+
 	obj->obclass = ReadU16(file);
 	obj->active = ReadU16(file);
 	obj->needtoreact = ReadU16(file);
@@ -858,5 +864,5 @@ void ReadObjStruct(int file, objtype *obj)
 	
 	obj->next = IntToObj(ReadU16(file));
 	obj->prev = IntToObj(ReadU16(file));
-
+	return readok;
 }

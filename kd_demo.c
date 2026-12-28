@@ -273,8 +273,8 @@ LoadGame(int file)
 
 	for (i = 0;i < 3;i++)	// Read all three planes of the map
 	{
-		compressed = ReadU16(file);
-		if (!CA_FarRead(file,(void far *)bigbuffer,compressed) )
+		if (!CA_FarRead(file,(void far *)&compressed,sizeof(compressed))
+		|| !CA_FarRead(file,(void far *)bigbuffer,compressed) )
 		{
 			MM_FreePtr (&bigbuffer);
 			return(false);
@@ -292,7 +292,8 @@ LoadGame(int file)
 	new = player;
 	prev = new->prev;
 	next = new->next;
-	ReadObjStruct(file, new);
+	if (!ReadObjStruct(file, new))
+		return(false);
 	new->prev = prev;
 	new->next = next;
 	new->needtoreact = true;
@@ -302,7 +303,8 @@ LoadGame(int file)
 	{
 		prev = new->prev;
 		next = new->next;
-		ReadObjStruct(file, new);
+		if (!ReadObjStruct(file, new))
+			return(false);
 		followed = new->next;
 		new->prev = prev;
 		new->next = next;

@@ -248,8 +248,8 @@ void CheckKeys (void)
 		US_ControlPanel();
 		FixScoreBox();
 		IN_ClearKeysDown();
-		if (restartgame)
-			playstate = resetgame;
+		if (restartgame || abortgame)
+			playstate = resetgame;	// if aborted, back to the title screen
 		else if (!loadedgame)
 			RF_ForceRefresh();		// don't refresh if loading a new game
 
