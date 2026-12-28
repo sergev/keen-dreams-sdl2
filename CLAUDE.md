@@ -20,7 +20,7 @@ There are no tests and no linter. An AddressSanitizer build is a useful substitu
 By default the build runs `kdconvert` on the DOS shareware v1.13 files in `keendr13/` and links the result into `KDreams`, which then runs from any directory and ignores external data files. Alternatives (remembered in the CMake cache):
 
 - `-DKDREAMS_DATA_DIR=<dir>`: embed files in the Steam format from `<dir>` instead.
-- `-DKDREAMS_EMBED=OFF`: load the files from the current directory at run time (list in README.md).
+- `-DKDREAMS_EMBED=OFF`: load the files from the current directory at run time (`kdconvert` produces them).
 
 `tools/kdconvert.c` unpacks the headers embedded in the DOS EXE and renders the sounds, so the game itself only knows the Steam formats. The converted data has no CGA files and no credits screens; the game treats both as optional.
 
