@@ -543,6 +543,12 @@ int main (int argc, char **argv)
 	_argc = argc;
 	_argv = argv;
 
+#ifdef __APPLE__
+	// Keep log messages of the system libraries off the terminal, such as
+	// "TSM AdjustCapsLockLED...". They still go to the system log.
+	setenv("CFLOG_FORCE_DISABLE_STDERR", "1", 0);
+#endif
+
 	if (_argc > 1 && stricmp(_argv[1], "/VER") == 0)
 	{
 		printf("\nKeen Dreams version 2.00 (Steam)\n");
