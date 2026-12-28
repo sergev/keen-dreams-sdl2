@@ -48,33 +48,6 @@ void CountBytes (unsigned char *start, long length)
 }
 
 /*
-=======================
-=
-= FindLeast
-=
-= Returns the byte with the lowest counts value
-=
-=======================
-*/
-
-int FindLeast (void)
-{
-  int i,least;
-  long low = 0x7fffffff;
-
-  for (i=0;i<256;i++)
-    if (counts[i]<low)
-    {
-      low = counts[i];
-      least = i;
-    }
-
-  return least;
-}
-
-/*========================================================================*/
-
-/*
 ==================
 =
 = TraceNode

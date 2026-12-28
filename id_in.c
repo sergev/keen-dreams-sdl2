@@ -802,7 +802,7 @@ IN_ReadCursor(CursorInfo *info)
 void
 IN_ReadControl(int player,ControlInfo *info)
 {
-			boolean		realdelta;
+			boolean		realdelta = false;
 			byte		dbyte;
 			word		buttons;
 			int			dx,dy;
@@ -1059,28 +1059,6 @@ ScanCode IN_WaitForKey(void)
 	}
 	LastScan = 0;
 	return (result);
-}
-
-///////////////////////////////////////////////////////////////////////////
-//
-//	IN_WaitForASCII() - Waits for an ASCII char, then clears LastASCII and
-//		returns the ASCII value
-//
-///////////////////////////////////////////////////////////////////////////
-char
-IN_WaitForASCII(void)
-{
-	SDL_Event event;
-	char		result;
-	while (SDL_WaitEvent(&event))
-	{
-		INL_HandleSDLEvent(&event);
-		if (!(result = LastASCII)) break;
-		// Refresh the display to stop steam overlay hanging.
-		VW_GL_Present();
-	}
-	LastASCII = '\0';
-	return(result);
 }
 
 ///////////////////////////////////////////////////////////////////////////

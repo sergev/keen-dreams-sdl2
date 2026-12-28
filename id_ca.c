@@ -913,7 +913,7 @@ void CA_CacheAudioChunk (int chunk)
 
 void CA_LoadAllSounds (void)
 {
-	unsigned	start,i;
+	unsigned	start = 0,i;
 
 	switch (oldsoundmode)
 	{
@@ -1486,8 +1486,8 @@ void CA_ClearAllMarks (void)
 void CA_CacheMarks (char *title, boolean cachedownlevel)
 {
 	boolean dialog;
-	int 	i,next,homex,homey,x,y,thx,thy,numcache,lastx,xl,xh;
-	long	barx,barstep;
+	int 	i,next,homex,homey,x,y,thx=0,thy=0,numcache,lastx=0,xl,xh;
+	long	barx=0,barstep;
 	int32_t	pos,endpos,nextpos,nextendpos,compressed;
 	uint32_t bufferstart,bufferend;	// file position of general buffer
 	byte	 *source;

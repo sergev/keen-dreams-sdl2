@@ -69,7 +69,7 @@ void	DebugMemory (void);
 void	TestSprites(void);
 int		DebugKeys (void);
 void	ShutdownId (void);
-void	Quit (char *error);
+NORETURN void	Quit (char *error);
 void	InitGame (void);
 int	main (int argc, char **argv);
 int	g_minTics = 2;

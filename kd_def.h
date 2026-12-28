@@ -185,7 +185,7 @@ void	TestSprites(void);
 int		DebugKeys (void);
 void	StartupId (void);
 void	ShutdownId (void);
-void	Quit (char *error);
+NORETURN void	Quit (char *error);
 void	InitGame (void);
 int	main (int argc, char **argv);
 

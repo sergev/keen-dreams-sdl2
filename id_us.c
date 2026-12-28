@@ -1857,7 +1857,7 @@ USL_GlideCursor(long newx,long newy)
 static void
 USL_FindRect(Rect r,Motion xd,Motion yd)
 {
-	word		i,i1,i2,i3;
+	word		i,i1 = 4,i2 = 4,i3 = 4;	// 4 = stay in place
 	Motion		m1,m2;
 	Point		diffs[9],diff,*dp;
 	Rect		*rp,*good,*goods[9];
@@ -3528,9 +3528,9 @@ US_ControlPanel(void)
 				buttondown,inrect;
 	word		hiti,hitn,
 				i,n,
-				lasti,lastn,
+				lasti = -2,lastn = 0,
 				lastx,lasty;
-	longword	lasttime;
+	longword	lasttime = 0;
 	Point		p;
 	Rect		userect;
 	UserItem	*ip;
@@ -4001,7 +4001,7 @@ US_DisplayHighScores(int which)
 	char		buffer[16],*str;
 	word		i,
 				w,h,
-				x,y;
+				x,y = 0;
 	HighScore	*s;
 
 	US_CenterWindow(30,MaxScores + (MaxScores / 2));

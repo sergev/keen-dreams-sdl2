@@ -216,7 +216,6 @@ extern	boolean		IN_UserInput(longword delay,boolean clear),
 					IN_IsUserInput(void),
 					IN_StartDemoRecord(word bufsize);
 extern	const char	*IN_GetScanName(ScanCode);
-extern	char		IN_WaitForASCII(void);
 extern	ScanCode	IN_WaitForKey(void);
 extern	word		IN_GetJoyButtonsDB(word joy);
 extern	int		IN_GetAllJoyButtons(word joy);

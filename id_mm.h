@@ -27,7 +27,13 @@
 #include "id_types.h"
 #endif
 
-void Quit (char *error);
+#ifdef _MSC_VER
+#define NORETURN	__declspec(noreturn)
+#else
+#define NORETURN	__attribute__((noreturn))
+#endif
+
+NORETURN void Quit (char *error);
 
 
 //==========================================================================
