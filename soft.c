@@ -97,7 +97,11 @@ unsigned long BLoad(char *SourceFile, memptr *DstPtr)
 	// Look for JAMPAK headers
 	//
 
-	read(handle,Buffer,4);
+	if (read(handle,Buffer,4) != 4)
+	{
+		close(handle);
+		return(0);
+	}
 
 	if (!strncmp(Buffer,COMP,4))
 	{
@@ -108,7 +112,11 @@ unsigned long BLoad(char *SourceFile, memptr *DstPtr)
 		Compressed = true;
 		SrcLen = Verify(SourceFile);
 
-		read(handle,(void *)&CompHeader.OrginalLen,4);
+		if (read(handle,(void *)&CompHeader.OrginalLen,4) != 4)
+		{
+			close(handle);
+			return(0);
+		}
 		CompHeader.CompType = ct_LZW;
 		MM_GetPtr(DstPtr,CompHeader.OrginalLen);
 		if (!*DstPtr)
@@ -124,7 +132,11 @@ unsigned long BLoad(char *SourceFile, memptr *DstPtr)
 		Compressed = true;
 		SrcLen = Verify(SourceFile);
 
-		read(handle,(void *)&CompHeader,sizeof(struct CMP1Header));
+		if (read(handle,(void *)&CompHeader,sizeof(struct CMP1Header)) != sizeof(struct CMP1Header))
+		{
+			close(handle);
+			return(0);
+		}
 		MM_GetPtr(DstPtr,CompHeader.OrginalLen);
 		if (!*DstPtr)
 			return(0);

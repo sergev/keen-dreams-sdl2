@@ -221,9 +221,8 @@ SaveGame(int file)
 		compressed = CA_RLEWCompress ((word *)mapsegs[i]
 			,expanded,((word *)bigbuffer)+1,RLETAG);
 
-		WriteU16(file, compressed);
-
-		if (!CA_FarWrite(file,(void *)bigbuffer,compressed) )
+		if (!WriteU16(file, compressed)
+		|| !CA_FarWrite(file,(void *)bigbuffer,compressed) )
 		{
 			MM_FreePtr (&bigbuffer);
 			return(false);
@@ -231,7 +230,13 @@ SaveGame(int file)
 	}
 
 	for (o = player;o;o = o->next)
-		WriteObjStruct(file, o);
+	{
+		if (!WriteObjStruct(file, o))
+		{
+			MM_FreePtr (&bigbuffer);
+			return(false);
+		}
+	}
 
 	MM_FreePtr (&bigbuffer);
 	return(true);

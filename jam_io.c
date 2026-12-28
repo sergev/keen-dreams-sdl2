@@ -57,7 +57,8 @@ char WritePtr(void *outfile, unsigned char data, unsigned PtrType)
 	switch (PtrType & DEST_TYPES)
 	{
 		case DEST_FILE:
-			write(*(int  *)outfile,(char *)&data,1);
+			if (write(*(int  *)outfile,(char *)&data,1) != 1)
+				returnval = EOF;
 		break;
 
 		case DEST_FFILE:
@@ -85,7 +86,7 @@ char WritePtr(void *outfile, unsigned char data, unsigned PtrType)
 //	PtrType MUST be of type SRC_TYPE.
 //
 // RETURNS :
-//		The char read in or EOF for SRC_FFILE type of reads.
+//		The char read in or EOF for SRC_FILE and SRC_FFILE type of reads.
 //
 //
 //---------------------------------------------------------------------------
@@ -96,7 +97,8 @@ int ReadPtr(void *infile, unsigned PtrType)
 	switch (PtrType & SRC_TYPES)
 	{
 		case SRC_FILE:
-			read(*(int  *)infile,(char *)&returnval,1);
+			if (read(*(int  *)infile,(char *)&returnval,1) != 1)
+				returnval = EOF;
 		break;
 
 		case SRC_FFILE:

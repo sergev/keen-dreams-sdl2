@@ -359,10 +359,10 @@ extern	statetype s_deathboom2;
 =============================================================================
 */
 
-void	WriteI16 (int file, int16_t i);
-void	WriteU16 (int file, uint16_t i);
-void	WriteI32 (int file, int32_t i);
-void	WriteU32 (int file, uint32_t i);
+boolean	WriteI16 (int file, int16_t i);
+boolean	WriteU16 (int file, uint16_t i);
+boolean	WriteI32 (int file, int32_t i);
+boolean	WriteU32 (int file, uint32_t i);
 int16_t	ReadI16 (int file);
 uint16_t	ReadU16 (int file);
 int32_t	ReadI32 (int file);
@@ -373,7 +373,7 @@ objtype		*IntToObj (uint16_t obj);
 uint16_t	StateToInt (statetype *state);
 statetype	*IntToState (uint16_t state);
 
-void	WriteObjStruct (int file, objtype *obj);
+boolean	WriteObjStruct (int file, objtype *obj);
 void	ReadObjStruct (int file, objtype *obj);
 
 

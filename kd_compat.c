@@ -237,51 +237,71 @@ extern statetype s_deathboom5;
 extern statetype s_deathboom6;
 
 
-void WriteI16(int file, int16_t i)
+// Returns false and sets errno on failure
+static boolean WriteBytes(int file, const void *data, int length)
 {
-	write(file, &i, 2);
+	int written = write(file, data, length);
+
+	if (written == length)
+		return true;
+	if (written >= 0)
+		errno = ENOSPC;
+	return false;
 }
 
-void WriteU16(int file, uint16_t i)
+// By the time these values are read, the previous game is already gone,
+// so there is nothing to return to if the file is damaged.
+static void ReadBytes(int file, void *data, int length)
 {
-	write(file, &i, 2);
+	if (read(file, data, length) != length)
+		Quit("Saved game is damaged!");
 }
 
-void WriteI32(int file, int32_t i)
+boolean WriteI16(int file, int16_t i)
 {
-	write(file, &i, 4);
+	return WriteBytes(file, &i, sizeof(i));
 }
 
-void WriteU32(int file, uint32_t i)
+boolean WriteU16(int file, uint16_t i)
 {
-	write(file, &i, 4);
+	return WriteBytes(file, &i, sizeof(i));
+}
+
+boolean WriteI32(int file, int32_t i)
+{
+	return WriteBytes(file, &i, sizeof(i));
+}
+
+boolean WriteU32(int file, uint32_t i)
+{
+	return WriteBytes(file, &i, sizeof(i));
 }
 
 int16_t ReadI16(int file)
 {
 	int16_t i;
-	read(file, &i, 2);
+	ReadBytes(file, &i, sizeof(i));
 	return i;
 }
 
 uint16_t ReadU16(int file)
 {
 	uint16_t i;
-	read(file, &i, 2);
+	ReadBytes(file, &i, sizeof(i));
 	return i;
 }
 
 int32_t ReadI32(int file)
 {
 	int32_t i;
-	read(file, &i, 4);
+	ReadBytes(file, &i, sizeof(i));
 	return i;
 }
 
 uint32_t ReadU32(int file)
 {
 	uint32_t i;
-	read(file, &i, 4);
+	ReadBytes(file, &i, sizeof(i));
 	return i;
 }
 
@@ -737,55 +757,57 @@ statetype *IntToState(uint16_t state)
 }
 
 
-void WriteObjStruct(int file, objtype *obj)
+boolean WriteObjStruct(int file, objtype *obj)
 {
-	WriteU16(file, obj->obclass);
-	WriteU16(file, obj->active);
-	WriteU16(file, obj->needtoreact);
-	WriteU16(file, obj->needtoclip);
-	WriteU16(file, obj->nothink);
-	WriteU16(file, obj->x);
-	WriteU16(file, obj->y);
+	boolean ok = true;
 
-	WriteI16(file, obj->xdir);
-	WriteI16(file, obj->ydir);
-	WriteI16(file, obj->xmove);
-	WriteI16(file, obj->ymove);
-	WriteI16(file, obj->xspeed);
-	WriteI16(file, obj->yspeed);
+	ok &= WriteU16(file, obj->obclass);
+	ok &= WriteU16(file, obj->active);
+	ok &= WriteU16(file, obj->needtoreact);
+	ok &= WriteU16(file, obj->needtoclip);
+	ok &= WriteU16(file, obj->nothink);
+	ok &= WriteU16(file, obj->x);
+	ok &= WriteU16(file, obj->y);
 
-	WriteI16(file, obj->ticcount);
-	WriteI16(file, obj->ticadjust);
-	WriteU16(file, StateToInt(obj->state));
+	ok &= WriteI16(file, obj->xdir);
+	ok &= WriteI16(file, obj->ydir);
+	ok &= WriteI16(file, obj->xmove);
+	ok &= WriteI16(file, obj->ymove);
+	ok &= WriteI16(file, obj->xspeed);
+	ok &= WriteI16(file, obj->yspeed);
 
-	WriteI16(file, obj->shapenum);
+	ok &= WriteI16(file, obj->ticcount);
+	ok &= WriteI16(file, obj->ticadjust);
+	ok &= WriteU16(file, StateToInt(obj->state));
 
-	WriteU16(file, obj->left);
-	WriteU16(file, obj->top);
-	WriteU16(file, obj->right);
-	WriteU16(file, obj->bottom);	// hit rectangle
-	WriteU16(file, obj->midx);
-	WriteU16(file, obj->tileleft);
-	WriteU16(file, obj->tiletop);
-	WriteU16(file, obj->tileright);
-	WriteU16(file, obj->tilebottom);	// hit rect in tiles
-	WriteU16(file, obj->tilemidx);
+	ok &= WriteI16(file, obj->shapenum);
 
-	WriteI16(file, obj->hitnorth);
-	WriteI16(file, obj->hiteast);
-	WriteI16(file, obj->hitsouth);
-	WriteI16(file, obj->hitwest);	// wall numbers contacted
+	ok &= WriteU16(file, obj->left);
+	ok &= WriteU16(file, obj->top);
+	ok &= WriteU16(file, obj->right);
+	ok &= WriteU16(file, obj->bottom);	// hit rectangle
+	ok &= WriteU16(file, obj->midx);
+	ok &= WriteU16(file, obj->tileleft);
+	ok &= WriteU16(file, obj->tiletop);
+	ok &= WriteU16(file, obj->tileright);
+	ok &= WriteU16(file, obj->tilebottom);	// hit rect in tiles
+	ok &= WriteU16(file, obj->tilemidx);
 
-	WriteI16(file, obj->temp1);
-	WriteI16(file, obj->temp2);
-	WriteI16(file, obj->temp3);
-	WriteI16(file, obj->temp4);
+	ok &= WriteI16(file, obj->hitnorth);
+	ok &= WriteI16(file, obj->hiteast);
+	ok &= WriteI16(file, obj->hitsouth);
+	ok &= WriteI16(file, obj->hitwest);	// wall numbers contacted
 
-	WriteU16(file, 0);
+	ok &= WriteI16(file, obj->temp1);
+	ok &= WriteI16(file, obj->temp2);
+	ok &= WriteI16(file, obj->temp3);
+	ok &= WriteI16(file, obj->temp4);
+
+	ok &= WriteU16(file, 0);
 	
-	WriteU16(file, ObjToInt(obj->next));
-	WriteU16(file, ObjToInt(obj->prev));
-
+	ok &= WriteU16(file, ObjToInt(obj->next));
+	ok &= WriteU16(file, ObjToInt(obj->prev));
+	return ok;
 }
 
 void ReadObjStruct(int file, objtype *obj)

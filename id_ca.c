@@ -254,7 +254,8 @@ int CA_OpenDataFile (const char *name)
 void CAL_GetGrChunkLength (int chunk)
 {
 	lseek(grhandle,grstarts[chunk],SEEK_SET);
-	read(grhandle,&chunkexplen,sizeof(chunkexplen));
+	if (!CA_FarRead(grhandle,(byte *)&chunkexplen,sizeof(chunkexplen)))
+		Quit ("Can't read the graphics file!");
 	chunkcomplen = grstarts[chunk+1]-grstarts[chunk]-4;
 }
 
@@ -528,7 +529,8 @@ void CAL_SetupGrFile (void)
 	if ((handle = CA_OpenDataFile(GREXT"DICT."EXTENSION)) == -1)
 		Quit ("Can't open KDREAMS.EGA!");
 
-	read(handle, &grhuffman, sizeof(grhuffman));
+	if (!CA_FarRead(handle, (byte *)grhuffman, sizeof(grhuffman)))
+		Quit ("Can't read the graphics dictionary!");
 	close(handle);
 	CAL_OptimizeNodes (grhuffman);
 //
@@ -608,7 +610,8 @@ void CAL_SetupGrFileCGA (void)
 	if ((handle = CA_OpenDataFile(GREXT"DICT.CGA")) == -1)
 		Quit ("Can't open EGADICT.CGA!");
 
-	read(handle, &grhuffman, sizeof(grhuffman));
+	if (!CA_FarRead(handle, (byte *)grhuffman, sizeof(grhuffman)))
+		Quit ("Can't read the graphics dictionary!");
 	close(handle);
 	CAL_OptimizeNodes (grhuffman);
 //

@@ -231,7 +231,7 @@ USL_GiveConfigName()
 static void
 USL_ReadConfig(void)
 {
-	boolean		gotit;
+	boolean		gotit = false;
 	int			file;
 	SDMode		sd;
 	SMMode		sm;
@@ -240,31 +240,32 @@ USL_ReadConfig(void)
 
 	if ((file = open(USL_GiveConfigName(), O_RDONLY | O_BINARY)) != -1)
 	{
-		read(file,Scores,sizeof(HighScore) * MaxScores);
-		read(file,&sd,sizeof(sd));
-		read(file,&sm,sizeof(sm));
-		read(file,&ctl,sizeof(ctl));
-		read(file,&(KbdDefs[0]),sizeof(KbdDefs[0]));
-		read(file,&fakecga, sizeof(fakecga));
-		read(file,&aspectcorrect, sizeof(aspectcorrect));
-		read(file,&fullscreen, sizeof(fullscreen));
+		gotit = CA_FarRead(file,(byte *)Scores,sizeof(HighScore) * MaxScores)
+			&& CA_FarRead(file,(byte *)&sd,sizeof(sd))
+			&& CA_FarRead(file,(byte *)&sm,sizeof(sm))
+			&& CA_FarRead(file,(byte *)&ctl,sizeof(ctl))
+			&& CA_FarRead(file,(byte *)&(KbdDefs[0]),sizeof(KbdDefs[0]));
+
+		// If the video settings are missing, keep the current ones
+		if (gotit)
+		{
+			CA_FarRead(file,(byte *)&fakecga,sizeof(fakecga));
+			CA_FarRead(file,(byte *)&aspectcorrect,sizeof(aspectcorrect));
+			CA_FarRead(file,(byte *)&fullscreen,sizeof(fullscreen));
+		}
 		close(file);
 
 		if (fakecga && !CA_HaveCGAFiles())
 			fakecga = false;
-
-		HighScoresDirty = false;
-		gotit = true;
 	}
-	else
+
+	if (!gotit)		// Missing or truncated file
 	{
 		sd = sdm_Off;
 		sm = smm_Off;
 		ctl = ctrl_Keyboard;
-
-		gotit = false;
-		HighScoresDirty = true;
 	}
+	HighScoresDirty = !gotit;
 
 	if (g_minTics != 1)
 		xpanmask = (fakecga)?4:6;
