@@ -14,13 +14,16 @@ This contains a version of the code from *before* Nightdive Studios took over, a
 
 It does not contain any of the data files for the game, including graphics, sounds, story text, and the headers/compression dictionaries needed to load them.
 
-It also is missing some of the later code from the Windows version, so it probably only builds on Linux at the moment. It also does not contain the actual Steam integration code, which required the Valve Steam SDK. There's a null backend for that in ``kd_stat_null.c``, originally the Steam backend was in ``kd_stat_steam.cpp``.
+It also is missing some of the later code from the Windows version, so it currently builds only on Linux and macOS. It also does not contain the actual Steam integration code, which required the Valve Steam SDK. There's a null backend for that in ``kd_stat_null.c``, originally the Steam backend was in ``kd_stat_steam.cpp``.
 
 # How do I compile it?
 
 Keen Dreams is built with CMake, and needs a C99-compatible compiler. It depends on [SDL 2.0](https://libsdl.org), OpenGL, and [GLEW](http://glew.sourceforge.net/).
 
+On macOS, the dependencies can be installed with Homebrew: ``brew install cmake sdl2 glew``.
+
 Compiling it should be straightforward:
+
 	mkdir build
 	cd build
 	cmake ..
@@ -45,13 +48,25 @@ Once compiled, it needs to be in a directory with the datafiles from the Steam v
 * ``SOUNDHHD.KDR``
 * ``STORY.KDR``
 
+## Using the DOS shareware version's data
+
+The data files of the DOS shareware release v1.13 can be converted with the ``kdconvert`` tool, which is built along with the game:
+
+	./kdconvert <directory with the DOS files> <output directory>
+	cd <output directory>
+	<build directory>/KDreams
+
+This extracts the files that were embedded in ``KDREAMS.EXE`` and renders the PC speaker and AdLib sound effects. Other DOS versions are not supported. The credits screens and the CGA mode are not available with this data.
+
 There are various modding tools available which could be able to create or modify files in these formats: they're all compatible with the original DOS game, with the following exceptions:
 
 * The CGA files are actually EGA files containing only the CGA colours.
 * The ``KDREAMS.CMP`` file contains extra files. In addition to the ``TITLESCR.LBM`` file, there is also a CGA title screen: ``TITLECGA.LBM``, and two pages of credits: ``CREDITS1.LBM`` and ``CREDITS2.LBM``. These are all EGA Deluxepaint II files.
-* The sound files are in a custom DPCM format. The code used to produce them is in the ``sound/`` directory.
+* The sound files are in a custom DPCM format. The code used to produce them is in the ``sounds/`` directory.
 
 # Credits
+
+The sound conversion uses the Nuked OPL3 emulator by Nuke.YKT, under the GNU LGPLv2.1+. See ``tools/NUKEDOPL3-LICENSE``.
 
 Keen Dreams was originally developed by id Software for Softdisk publishing.
 

@@ -124,6 +124,8 @@ void CA_ClearAllMarks (void);
 #define CA_MarkGrChunk(chunk)	grneeded[chunk]|=ca_levelbit
 
 void CA_CacheGrChunk (int chunk);
+void CA_ReloadGrChunks (void);
+boolean CA_HaveCGAFiles (void);
 void CA_CacheMap (int mapnum);
 
 void CA_CacheMarks (char *title, boolean cachedownlevel);

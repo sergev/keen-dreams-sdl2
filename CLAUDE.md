@@ -2,29 +2,30 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-SDL2/OpenGL port (the Steam release, pre-Nightdive) of the DOS game *Commander Keen in Keen Dreams*. GPLv2+ C (`gnu99`).
+SDL2/OpenGL port of the DOS game *Commander Keen in Keen Dreams*. GPLv2+ C (`gnu99`).
 
 ## Build and run
 
-Needs SDL2, OpenGL and GLEW. The target platform is x86 Linux.
+Needs SDL2, OpenGL and GLEW (macOS: `brew install cmake sdl2 glew`). Supported platforms are Linux and macOS, including arm64.
 
 ```sh
 mkdir build && cd build
-cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..   # flag is required with CMake >= 4
+cmake ..
 make
 ```
 
-There are no tests and no linter.
+There are no tests and no linter. An AddressSanitizer build is a useful substitute: pass `-DCMAKE_C_FLAGS="-fsanitize=address,undefined"`. Reports of misaligned access are expected, as the engine uses packed structs and casts data files directly; anything else is a real problem.
 
-The game must be run from a directory containing the Steam version's data files (`KDREAMS.EGA`, `KDREAMS.MAP`, `EGAHEAD.KDR`, ...; full list in README.md). They are opened by relative path, are not in this repository, and differ from the DOS versions' files. Without them only `./KDreams /VER` and `./KDreams /?` work.
+The game must be run from a directory containing the Steam version's data files (full list in README.md), which are opened by relative path and are not in this repository. Data from the DOS shareware release v1.13 can be converted:
 
-Useful arguments: `/WINDOWED`, `/NOASPECT`, `/NOGLCARD` (no-shader GL fallback), `/TEDLEVEL <n>` (start directly in level n). The `/?` text is out of date; the real options are the `ParmStrings` arrays in `id_vw.c`, `id_in.c`, `id_rf.c` and `id_us.c`. In-game debug keys (god mode, items, warp, sprite viewer) are in `DebugKeys()` in `kd_main.c`.
+```sh
+build/kdconvert <dos-dir> <output-dir>
+cd <output-dir> && <path-to>/build/KDreams /WINDOWED
+```
 
-### Known build obstacles
+`tools/kdconvert.c` unpacks the headers embedded in the DOS EXE and renders the sounds, so the game itself only knows the Steam formats. The converted data has no CGA files and no credits screens; the game treats both as optional.
 
-- Many functions are called without a prototype (e.g. `WriteU16`, `STAT_*`, `VW_GL_SetFullscreen`). Compilers that treat implicit declarations as errors (recent Clang, GCC 14+) reject this.
-- `IntToObj`/`IntToState` are among them and return pointers, so with an implicit `int` return they are truncated on 64-bit. Fix this by adding prototypes, not by silencing the diagnostic.
-- macOS does not build: besides the above, `CMakeLists.txt` links `GL` rather than the framework, and `id_vw_ae.c` uses `<x86intrin.h>` and `/dev/shm`.
+Useful arguments: `/WINDOWED`, `/NOASPECT`, `/NOGLCARD` (no-shader GL fallback). The `/?` text is out of date; the real options are the `ParmStrings` arrays in `id_vw.c`, `id_in.c` and `id_rf.c`. `/TEDLEVEL` in `id_us.c` has no effect, because `US_TextScreen()` is never called. To reach a level directly, use the debug keys in `DebugKeys()` in `kd_main.c`: hold F10 and press W to warp, G for god mode, I for items.
 
 ## Architecture
 
@@ -60,13 +61,13 @@ Graphics are referenced by chunk number (constants in `graphkdr.h`; sounds in `a
 
 The game draws into an emulated video memory, `vw_videomem`: linear, one byte per pixel, `linewidth` bytes per row. Offsets (`bufferofs`, `displayofs`, `masterofs`) address pages in it as on EGA hardware. The refresh manager keeps two display pages plus a master page of clean tiles and redraws only the blocks flagged in the `update` arrays.
 
-The buffer is mapped twice back to back (`VW_MMAP_RINGBUFFER`) so scrolling can run off the end and wrap without checks. Asset data is still planar EGA; `id_vw_conv.c` converts it. `id_vw_gl.c` uploads the visible page as a texture and presents it. Code that draws outside the normal refresh must call `VW_GL_UpdateGLBuffer()` and `VW_GL_Present()` itself.
+The buffer is mapped twice back to back (`VW_MMAP_RINGBUFFER`) so scrolling can run off the end and wrap without checks. Its size must be a multiple of the page size (16 KB on Apple Silicon). Asset data is still planar EGA; `id_vw_conv.c` converts it. `id_vw_gl.c` uploads the visible page as a texture and presents it, using legacy OpenGL 2.1 (the newest version macOS offers with the fixed-function pipeline). Code that draws outside the normal refresh must call `VW_GL_UpdateGLBuffer()` and `VW_GL_Present()` itself.
 
 `GRMODE` is always `EGAGR`; the `CGAGR` branches are dead code. The user-selectable CGA mode is the runtime flag `fakecga`, which loads the `.CGA` data files (EGA format with CGA colours).
 
 ### Sound
 
-Sound effects are 16-bit PCM in a custom DPCM format, decoded in the SDL audio callback in `id_sd.c`. "PC speaker" and "AdLib" modes just select different recorded sets. Music functions are stubs. The game clock, `TimeCount`, also lives in this manager and is derived from `SDL_GetTicks`. The `sounds/` directory is the standalone tool that packs the sound files; CMake does not build it.
+Sound effects are 16-bit PCM in a custom DPCM format, decoded in the SDL audio callback in `id_sd.c`. "PC speaker" and "AdLib" modes just select different recorded sets. Music functions are stubs. The game clock, `TimeCount`, also lives in this manager and is derived from `SDL_GetTicks`. The `sounds/` directory is the standalone tool that packs the sound files; CMake does not build it, but `kdconvert` shares its `jhuff.c`.
 
 ### Saves and binary layouts
 

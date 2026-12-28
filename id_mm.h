@@ -72,6 +72,9 @@ void MM_SortMem (void);
 
 void MM_ShowMemory (void);
 
+int MM_UsedMemory (void);
+int MM_UsedBlocks (void);
+int MM_PurgableBlocks (void);
 long MM_UnusedMemory (void);
 long MM_TotalFree (void);
 long MM_SystemMegs (void);

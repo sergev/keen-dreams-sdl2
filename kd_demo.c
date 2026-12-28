@@ -20,6 +20,9 @@
 // KD_DEMO.C
 
 #include "kd_def.h"
+#ifndef _MSC_VER
+#include <unistd.h>
+#endif
 
 #pragma	hdrstop
 
@@ -412,6 +415,20 @@ ShowText(int offset,WindowRec *wr,char *s)
 	return(false);
 }
 
+#if CREDITS
+// The credits screens only exist in the Steam version's KDREAMS.CMP.
+static boolean
+HaveLIBFile(char *name)
+{
+	memptr	buf = NULL;
+
+	if (!LoadLIBFile("KDREAMS.CMP",name,&buf))
+		return(false);
+	MM_FreePtr(&buf);
+	return(true);
+}
+#endif
+
 /*
 =====================
 =
@@ -433,6 +450,7 @@ DemoLoop (void)
 	struct Shape FileShape2;
 	char *FileName3;
 	struct Shape FileShape3;
+	boolean havecredits;
 #endif
 	//struct ffblk ffblk;
 	WindowRec	mywin;
@@ -473,11 +491,15 @@ DemoLoop (void)
 			Quit("Can't load TITLE SCREEN");
 #if CREDITS
 		FileName2 = "CREDITS1.LBM";
-		if (LoadLIBShape("KDREAMS.CMP", FileName2, &FileShape2))
-			Quit("Can't load CREDITS SCREEN 1");
 		FileName3 = "CREDITS2.LBM";
-		if (LoadLIBShape("KDREAMS.CMP", FileName3, &FileShape3))
-			Quit("Can't load CREDITS SCREEN 3");
+		havecredits = HaveLIBFile(FileName2) && HaveLIBFile(FileName3);
+		if (havecredits)
+		{
+			if (LoadLIBShape("KDREAMS.CMP", FileName2, &FileShape2))
+				Quit("Can't load CREDITS SCREEN 1");
+			if (LoadLIBShape("KDREAMS.CMP", FileName3, &FileShape3))
+				Quit("Can't load CREDITS SCREEN 3");
+		}
 #endif
 
 		while (!restartgame && !loadedgame)
@@ -511,7 +533,7 @@ DemoLoop (void)
 #endif
 
 #if CREDITS
-				if (!fakecga)
+				if (havecredits && !fakecga)
 				{
 					MoveGfxDst(0, 200);
 					UnpackEGAShapeToScreen(&FileShape2, 0, 0);
@@ -565,7 +587,8 @@ DemoLoop (void)
 
 		FreeShape(&FileShape1);
 #if CREDITS
-		FreeShape(&FileShape2);
+		if (havecredits)
+			FreeShape(&FileShape2);
 #endif
 		GameLoop();
 	}

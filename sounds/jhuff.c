@@ -2,6 +2,10 @@
     JHUFF.C -- A rle/huffman Data Compression Program
 **************************************************************/
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 typedef struct
 {
   unsigned short bit0,bit1;	// 0-255 is a character, > is a pointer to a node

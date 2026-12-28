@@ -250,6 +250,9 @@ USL_ReadConfig(void)
 		read(file,&fullscreen, sizeof(fullscreen));
 		close(file);
 
+		if (fakecga && !CA_HaveCGAFiles())
+			fakecga = false;
+
 		HighScoresDirty = false;
 		gotit = true;
 	}
@@ -414,7 +417,7 @@ US_CheckParm(char *parm,char **strings)
 			*p,*s;
 	int		i;
 
-	while (!isalpha(*parm))	// Skip non-alphas
+	while (*parm && !isalpha(*parm))	// Skip non-alphas
 		parm++;
 
 	for (i = 0;*strings && **strings;i++)
@@ -1262,6 +1265,7 @@ static	boolean		USL_CtlButtonCustom(UserCall,word,word),
 					USL_CtlVButtonCustom(UserCall,word,word),
 					USL_CtlCKbdButtonCustom(UserCall,word,word),
 					USL_CtlCJoyButtonCustom(UserCall,word,word);
+static	void		USL_LeaderboardsScreen(void);
 
 					// The structure of a user interaction item
 typedef	struct	{
@@ -3436,9 +3440,6 @@ USL_SetUpCtlPanel(void)
 		SoundBlasterPresent? ui_Normal : ui_Disabled;
 	CtlSPanels[sdm_SoundSource].sel =
 		SoundSourcePresent? ui_Normal : ui_Disabled;
-#else
-	CtlSPanels[sdm_SoundBlaster].sel = ui_Disabled;
-	CtlSPanels[sdm_SoundSource].sel = ui_Disabled;
 #endif
 	CtlSPanels[SoundMode].sel |= ui_Selected;
 
@@ -3454,7 +3455,10 @@ USL_SetUpCtlPanel(void)
 	
 	// Set up Video
 	USL_TurnOff(CtlVPanels);
-	CtlVPanels[0].sel = (fakecga)? ui_Selected : ui_Normal;
+	if (CA_HaveCGAFiles())
+		CtlVPanels[0].sel = (fakecga)? ui_Selected : ui_Normal;
+	else
+		CtlVPanels[0].sel = ui_Disabled;
 	CtlVPanels[1].sel = (VW_GL_IsFullscreen())? ui_Normal : ui_Selected;
 	CtlVPanels[2].sel = (aspectcorrect) ? ui_Normal : ui_Selected;
 
@@ -3911,8 +3915,8 @@ US_DisplayLeaderboards()
 //	US_DisplayLeaderboards() - Assumes that double buffering has been started.
 //
 ///////////////////////////////////////////////////////////////////////////
-void
-USL_LeaderboardsScreen()
+static void
+USL_LeaderboardsScreen(void)
 {
 	VW_HideCursor();
 	while (true)

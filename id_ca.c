@@ -340,7 +340,7 @@ long CA_RLEWCompress (word *src, int expLength, word *dest, word rletag)
 		uint16_t val = *srcptr++;
 		expLength -= 2;
 		count = 1;
-		while (*srcptr == val && expLength)
+		while (expLength && *srcptr == val)
 		{
 			count++;
 			expLength -= 2;
@@ -1092,6 +1092,30 @@ void CAL_ReadGrChunk (int chunk)
 /*
 ======================
 =
+= CA_HaveCGAFiles
+=
+= The CGA mode data files only come with the Steam version
+=
+======================
+*/
+
+boolean CA_HaveCGAFiles (void)
+{
+	static char	*names[] = {GREXT"DICT.CGA",GREXT"HEAD.CGA","KDREAMS.CGA"};
+	int	i,handle;
+
+	for (i = 0;i < 3;i++)
+	{
+		if ((handle = open(names[i],O_RDONLY | O_BINARY)) == -1)
+			return false;
+		close(handle);
+	}
+	return true;
+}
+
+/*
+======================
+=
 = CA_ReloadGrChunks
 =
 = Re-loads all presently loaded graphics chunks from disk
@@ -1099,7 +1123,7 @@ void CAL_ReadGrChunk (int chunk)
 ======================
 */
 
-void CA_ReloadGrChunks ()
+void CA_ReloadGrChunks (void)
 {
 	if (fakecga)
 		CAL_SetupGrFileCGA();

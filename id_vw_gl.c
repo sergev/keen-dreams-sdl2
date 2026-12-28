@@ -279,20 +279,16 @@ void VW_GL_UpdateGLBuffer()
 			if (!GLEW_EXT_bgra)
 				Quit("Your OpenGL drivers are not installed, and EXT_bgra unavailable.\n");
 			
-			#ifdef _MSC_VER
-				uint32_t *pixels;
-				pixels = (uint32_t *) malloc((linewidth * vwsx * vw_integerscaley)*sizeof(uint32_t));
-			#else
-				uint32_t pixels[linewidth * vwsx * vw_integerscaley];
-			#endif
+			// This can be larger than the stack.
+			uint32_t *pixels = (uint32_t *) malloc((linewidth * vwsx * vw_integerscaley)*sizeof(uint32_t));
+			if (!pixels)
+				Quit("Out of memory for the screen texture!");
 
 			
 			VW_PAL8ScaleToRGBA(&vw_videomem[lastdrawnbuffer], pixels, vwsx, vw_integerscaley / 200, linewidth*vwsx*4, linewidth, 200);
 			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, vw_texWidth, vw_texHeight, GL_BGRA_EXT, GL_UNSIGNED_BYTE, pixels);
 
-			#ifdef _MSC_VER
-				free(pixels);
-			#endif
+			free(pixels);
 
 			palOrScaleDirty = false;
 		}

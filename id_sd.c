@@ -180,8 +180,8 @@ void SD_StopSound(void);
 
 boolean SD_SetSoundMode(SDMode mode)
 {
-	boolean any_sound; // FIXME: Should be set to false here?
-	int16_t offset; // FIXME: Should be set to 0 here?
+	boolean any_sound = false;
+	int16_t offset = 0;
 	SD_StopSound();
 	switch (mode)
 	{
@@ -220,7 +220,7 @@ void SD_FadeOutMusic(void);
 
 boolean SD_SetMusicMode(SMMode mode)
 {
-	boolean result; // FIXME: Should be set to false here?
+	boolean result = false;
 	SD_FadeOutMusic();
 	while (SD_MusicPlaying())
 	{

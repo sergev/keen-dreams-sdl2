@@ -98,7 +98,10 @@ extern	void	US_Startup(void),
 				US_ShutCursor(void),
 				US_ControlPanel(void),
 				US_CheckHighScore(long score,word other),
-				US_DisplayHighScores(int which);
+				US_DisplayHighScores(int which),
+				US_DisplayLeaderboards(void),
+				US_SetLeaderboard(const char *name),
+				US_FlushOnHotplug(void);
 extern	boolean	US_UpdateCursor(void),
 				US_LineInput(int x,int y,char *buf,char *def,boolean escok,
 								int maxchars,int maxwidth);

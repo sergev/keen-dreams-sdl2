@@ -28,7 +28,9 @@ uint8_t *vw_videomem;
 #include <sys/mman.h>
 #include <stdlib.h>
 #include <unistd.h>
+#ifdef __SSE__
 #include <x86intrin.h>
+#endif
 #else
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -58,7 +60,14 @@ void VWL_SetupVideoMemory()
 		Quit("Couldn't map emulated video memory.");
 	
 #else
+#ifdef __APPLE__
+	// No /dev/shm here, so use the per-user temporary directory.
+	char vmpath[1024];
+	const char *tmpdir = getenv("TMPDIR");
+	snprintf(vmpath, sizeof(vmpath), "%s/kdreams-vmem-XXXXXX", tmpdir ? tmpdir : "/tmp");
+#else
 	char vmpath[] = "/dev/shm/kdreams-vmem-XXXXXX";
+#endif
 	int fd = mkstemp(vmpath);
 	if (fd < 0) Quit("Couldn't create emulated video memory mapping.");
 	

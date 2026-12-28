@@ -381,9 +381,12 @@ void VW_PAL8ScaleToRGBA(void *src,void *dest, int xscale, int yscale, int pitch,
 //
 
 void VW_GL_Init();
+void VW_GL_SetEGAPalette(char egapal[17]);
 void VW_GL_UpdateLineWidth();
 void VW_GL_UpdateGLBuffer();
 void VW_GL_GetViewport(int *x, int *y, int *w, int *h);
 void VW_GL_Present();
+void VW_GL_SetFullscreen(boolean fullscreen);
+boolean VW_GL_IsFullscreen();
 
 //===========================================================================

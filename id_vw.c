@@ -179,13 +179,18 @@ Quit ("Improper video card!  If you really have a CGA card that I am not \n"
 	
 	VWL_SetupVideoMemory();
 	window = SDL_CreateWindow("Keen Dreams", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	if (!window)
+		Quit("Couldn't create a window!");
 	SDL_SetWindowMinimumSize(window, 320, 200);
 	if (fullscreen)
 		SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP);
 
 	VW_GL_SetIcon(window);
 	glcontext = SDL_GL_CreateContext(window);
-	glewInit();
+	if (!glcontext)
+		Quit("Couldn't create an OpenGL context!");
+	if (glewInit() != GLEW_OK)
+		Quit("Couldn't initialise GLEW!");
 	glViewport(0,0,320,200);
 	VW_GL_Init();
 	VW_SetDefaultColors();
