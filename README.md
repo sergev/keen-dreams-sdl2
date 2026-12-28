@@ -4,6 +4,8 @@ A port of the 1992 DOS game *Commander Keen in Keen Dreams* to modern Linux and 
 
 The data files of the DOS shareware release v1.13 are included and get linked into the executable, so the result is a single self-contained program.
 
+![Keen meets a carrot on Horseradish Hill](docs/screenshot.png)
+
 # Building
 
 You need a C compiler, CMake, [SDL 2](https://libsdl.org), OpenGL and [GLEW](https://glew.sourceforge.net/).
