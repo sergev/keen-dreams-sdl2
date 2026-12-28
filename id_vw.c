@@ -83,7 +83,7 @@ spritetabletype *spritetable;
 =============================================================================
 */
 
-void	VWL_MeasureString (char *string, word *width, word *height,
+void	VWL_MeasureString (const char *string, word *width, word *height,
 		fontstruct *font);
 void 	VWL_DrawCursor (void);
 void 	VWL_EraseCursor (void);
@@ -632,19 +632,19 @@ void VW_Bar (unsigned x, unsigned y, unsigned width, unsigned height,
 
 #if NUMFONT+NUMFONTM>0
 void
-VWL_MeasureString (char far *string, word *width, word *height, fontstruct _seg *font)
+VWL_MeasureString (const char far *string, word *width, word *height, fontstruct _seg *font)
 {
 	*height = font->height;
 	for (*width = 0;*string;string++)
 		*width += font->width[*string];		// proportional width
 }
 
-void	VW_MeasurePropString (char far *string, word *width, word *height)
+void	VW_MeasurePropString (const char far *string, word *width, word *height)
 {
 	VWL_MeasureString(string,width,height,(fontstruct _seg *)grsegs[STARTFONT]);
 }
 
-void	VW_MeasureMPropString  (char far *string, word *width, word *height)
+void	VW_MeasureMPropString  (const char far *string, word *width, word *height)
 {
 	VWL_MeasureString(string,width,height,(fontstruct _seg *)grsegs[STARTFONTM]);
 }
@@ -766,12 +766,12 @@ void VW_ShowCursor (void)
 	if (cursorhw)
 	{
 		SDL_ShowCursor(cursorvisible > 0);
-		SDL_SetRelativeMouseMode(!(cursorvisible > 0));
+		SDL_SetRelativeMouseMode((cursorvisible > 0)? SDL_FALSE : SDL_TRUE);
 	}
 	else
 	{
 		SDL_ShowCursor(false);
-		SDL_SetRelativeMouseMode(true);
+		SDL_SetRelativeMouseMode(SDL_TRUE);
 	}
 }
 
@@ -792,12 +792,12 @@ void VW_HideCursor (void)
 	if (cursorhw)
 	{
 		SDL_ShowCursor(cursorvisible > 0);
-		SDL_SetRelativeMouseMode(!(cursorvisible > 0));
+		SDL_SetRelativeMouseMode((cursorvisible > 0)? SDL_FALSE : SDL_TRUE);
 	}
 	else
 	{
 		SDL_ShowCursor(false);
-		SDL_SetRelativeMouseMode(true);
+		SDL_SetRelativeMouseMode(SDL_TRUE);
 	}
 }
 
@@ -1116,7 +1116,7 @@ void VWB_Bar (int x, int y, int width, int height, int color)
 
 
 #if NUMFONT
-void VWB_DrawPropString	 (char far *string)
+void VWB_DrawPropString	 (const char far *string)
 {
 	int x,y;
 	x = px+pansx;
@@ -1129,7 +1129,7 @@ void VWB_DrawPropString	 (char far *string)
 
 
 #if NUMFONTM
-void VWB_DrawMPropString (char far *string)
+void VWB_DrawMPropString (const char far *string)
 {
 	int x,y;
 	x = px+pansx;

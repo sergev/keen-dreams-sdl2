@@ -999,7 +999,7 @@ IN_FreeDemoBuffer(void)
 //		specified scan code
 //
 ///////////////////////////////////////////////////////////////////////////
-char *
+const char *
 IN_GetScanName(ScanCode scan)
 {
 	// Not all SDL names fit in the boxes. Make sure at least the default

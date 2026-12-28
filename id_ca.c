@@ -699,7 +699,7 @@ void CAL_SetupMapFile (void)
 		Quit ("Can't open MAPDICT."EXTENSION"!");
 	length = CAL_filelength(handle);
 	//assert(length == 1020);
-	CA_FarRead(handle, maphuffman, 255*sizeof(huffnode));
+	CA_FarRead(handle, (byte *)maphuffman, 255*sizeof(huffnode));
 	close(handle);
 #endif
 #else
@@ -762,7 +762,7 @@ void CAL_SetupAudioFile (void)
 		Quit ("Can't open SOUNDDCT."EXTENSION"!");
 	length = CAL_filelength(handle);
 	//assert(length >= 1020);
-	CA_FarRead(handle, audiohuffman, sizeof(audiohuffman));
+	CA_FarRead(handle, (byte *)audiohuffman, sizeof(audiohuffman));
 	close(handle);
 #endif
 #else

@@ -153,11 +153,11 @@ static int DecodePosition(void *infile_ptr,unsigned long *CompressLength, unsign
 //
 
 #if INCLUDE_LZH_COMP
-void (*LZH_CompressDisplayVector)() = NULL;
+void (*LZH_CompressDisplayVector)(unsigned long total, unsigned long done) = NULL;
 #endif
 
 #if INCLUDE_LZH_DECOMP
-void (*LZH_DecompressDisplayVector)() = NULL;
+void (*LZH_DecompressDisplayVector)(unsigned long total, unsigned long done) = NULL;
 #endif
 
 

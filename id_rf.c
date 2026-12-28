@@ -86,7 +86,7 @@ unsigned	SX_T_SHIFT;		// screen x >> ?? = tile EGA = 1, CGA = 2;
 =============================================================================
 */
 
-PACKED(spriteliststruct)
+typedef struct spriteliststruct
 {
 	int16_t 		screenx,screeny;
 	int16_t			width,height;

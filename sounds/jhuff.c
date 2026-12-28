@@ -224,36 +224,6 @@ void Huffmanize (void)
 /*========================================================================*/
 
 /*
-===============
-=
-= OptimizeNodes
-=
-= Goes through a huffman table and changes the 256-511 node numbers to the
-= actular address of the node.  Must be called before HuffExpand
-=
-===============
-*/
-
-void OptimizeNodes (huffnode *table)
-{
-  huffnode *node;
-  int i;
-
-  node = table;
-
-  for (i=0;i<255;i++)
-  {
-    if (node->bit0 >= 256)
-      node->bit0 = (unsigned)(table+(node->bit0-256));
-    if (node->bit1 >= 256)
-      node->bit1 = (unsigned)(table+(node->bit1-256));
-    node++;
-  }
-}
-
-/*========================================================================*/
-
-/*
 ======================
 =
 = HuffCompress
@@ -334,7 +304,7 @@ void HuffExpand (unsigned char *source, unsigned char *dest,
       length--;
     }
     else
-      nodeon = (huffnode *)code;
+      nodeon = hufftable+(code-256);
   }
 
 

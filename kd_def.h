@@ -73,6 +73,8 @@ typedef	enum	{nothing,keenobj,powerobj,doorobj,
 	mushroomobj,squashobj,apelobj,peapodobj,peabrainobj,boobusobj,
 	shotobj,inertobj}	classtype;
 
+struct objstruct;
+
 typedef struct
 {
   int16_t 		leftshapenum,rightshapenum;
@@ -83,9 +85,9 @@ typedef struct
   int16_t tictime;
   int16_t xmove;
   int16_t ymove;
-  void (*think) ();
-  void (*contact) ();
-  void (*react) ();
+  void (*think) (struct objstruct *ob);
+  void (*contact) (struct objstruct *ob, struct objstruct *hit);
+  void (*react) (struct objstruct *ob);
   void *nextstate;
 } statetype;
 
@@ -136,7 +138,7 @@ typedef struct	objstruct
 } objtype;
 
 
-PACKED_notypedef(BitMapHeader)
+struct BitMapHeader
 {
 	uint16_t w,h,x,y;
 	unsigned char	d,trans,comp,pad;
@@ -150,14 +152,14 @@ PACKED_notypedef(BitMap) {
 	char far *Planes[8];
 };
 
-PACKED_notypedef(Shape) {
+struct Shape {
 	memptr Data;
 	uint32_t size;
 	uint16_t BPR;
 	struct BitMapHeader bmHdr;
 };
 
-PACKED(BufferedIO) {
+typedef struct BufferedIO {
 	int handle;			// handle of file
 	memptr buffer;		// pointer to buffer
 	word offset;		// offset into buffer

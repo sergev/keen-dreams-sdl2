@@ -294,11 +294,11 @@ void VW_DrawMPic(unsigned x, unsigned y, unsigned chunknum);
 //
 // pixel addressable routines
 //
-void	VW_MeasurePropString (char far *string, word *width, word *height);
-void	VW_MeasureMPropString  (char far *string, word *width, word *height);
+void	VW_MeasurePropString (const char far *string, word *width, word *height);
+void	VW_MeasureMPropString  (const char far *string, word *width, word *height);
 
-void VW_DrawPropString (char far *string);
-void VW_DrawMPropString (char far *string);
+void VW_DrawPropString (const char far *string);
+void VW_DrawMPropString (const char far *string);
 void VW_DrawSprite(int x, int y, unsigned sprite);
 void VW_Plot(unsigned x, unsigned y, unsigned color);
 void VW_Hlin(unsigned xl, unsigned xh, unsigned y, unsigned color);
@@ -343,8 +343,8 @@ void VWB_DrawPic (int x, int y, int chunknum);
 void VWB_DrawMPic(int x, int y, int chunknum);
 void VWB_Bar (int x, int y, int width, int height, int color);
 
-void VWB_DrawPropString	 (char far *string);
-void VWB_DrawMPropString (char far *string);
+void VWB_DrawPropString	 (const char far *string);
+void VWB_DrawMPropString (const char far *string);
 void VWB_DrawSprite (int x, int y, int chunknum);
 void VWB_Plot (int x, int y, int color);
 void VWB_Hlin (int x1, int x2, int y, int color);

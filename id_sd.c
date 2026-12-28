@@ -127,7 +127,7 @@ void SD_SDL_CallBack(void *unused, Uint8 *stream, int len)
 	
 	uint32_t length = SDL_SwapLE32(*(uint32_t *)(SoundTable[SoundNumber])) + 6;
 	int lenToCopy = SDL_min(len, length - SD_SDL_SampleOffsetInSound);
-	SD_SDL_DecodeSound(stream, SoundTable[SoundNumber] + SD_SDL_SampleOffsetInSound, lenToCopy/2);
+	SD_SDL_DecodeSound((int16_t *)stream, (int16_t *)(SoundTable[SoundNumber] + SD_SDL_SampleOffsetInSound), lenToCopy/2);
 	SD_SDL_SampleOffsetInSound += lenToCopy;
 	if (SD_SDL_SampleOffsetInSound >= length)
 	{
@@ -325,15 +325,8 @@ SD_Default(boolean gotit,SDMode sd,SMMode sm)
 
 	gotsd = gotsm = gotit;
 
-	if (gotsd)	// Make sure requested sound hardware is available
-	{
-		switch (sd)
-		{
-		case sdm_AdLib:
-			gotsd = AdLibPresent;
-			break;
-		}
-	}
+	if (gotsd && sd == sdm_AdLib)	// Make sure requested sound hardware is available
+		gotsd = AdLibPresent;
 	if (!gotsd)
 	{
 		if (AdLibPresent)
@@ -345,15 +338,8 @@ SD_Default(boolean gotit,SDMode sd,SMMode sm)
 		SD_SetSoundMode(sd);
 
 
-	if (gotsm)	// Make sure requested music hardware is available
-	{
-		switch (sm)
-		{
-		case sdm_AdLib:
-			gotsm = AdLibPresent;
-			break;
-		}
-	}
+	if (gotsm && sm == smm_AdLib)	// Make sure requested music hardware is available
+		gotsm = AdLibPresent;
 	if (!gotsm)
 	{
 		if (AdLibPresent)

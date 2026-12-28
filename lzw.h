@@ -24,8 +24,8 @@
 //--------------------------------------------------------------------------
 
 
-extern void (*LZW_CompressDisplayVector)();
-extern void (*LZW_DecompressDisplayVector)();
+extern void (*LZW_CompressDisplayVector)(unsigned long total, unsigned long done);
+extern void (*LZW_DecompressDisplayVector)(unsigned long total, unsigned long done);
 
 
 //---------------------------------------------------------------------------

@@ -17,8 +17,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-extern void (*LZH_CompressDisplayVector)();
-extern void (*LZH_DecompressDisplayVector)();
+extern void (*LZH_CompressDisplayVector)(unsigned long total, unsigned long done);
+extern void (*LZH_DecompressDisplayVector)(unsigned long total, unsigned long done);
 
 
 

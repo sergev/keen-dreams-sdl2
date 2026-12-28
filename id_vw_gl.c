@@ -80,7 +80,7 @@ void VW_GL_Init()
 		glBindTexture(GL_TEXTURE_1D, palettetexture);
 		glTexImage1D(GL_TEXTURE_1D, 0, GL_RGB8, 256, 0, GL_RGB, GL_UNSIGNED_BYTE, 0);
 		glActiveTexture(GL_TEXTURE0);
-		VW_GL_SetVGAPalette(&VW_EGAPalette[0][0]);
+		VW_GL_SetVGAPalette(VW_EGAPalette);
 	
 		
 		int compileStatus = 0;

@@ -209,10 +209,7 @@ unsigned long BLoad(char *SourceFile, memptr *DstPtr)
 //
 int LoadLIBShape(char *SLIB_Filename, char *Filename,struct Shape *SHP)
 {
-	#define CHUNK(Name)	((*ptr == *Name) &&			\
-								(*(ptr+1) == *(Name+1)) &&	\
-								(*(ptr+2) == *(Name+2)) &&	\
-								(*(ptr+3) == *(Name+3)))
+	#define CHUNK(Name)	(!memcmp(ptr, Name, 4))
 
 
 	int RT_CODE;

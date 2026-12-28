@@ -121,8 +121,8 @@ static	boolean		Button0,Button1,
 					CursorBad;
 int			CursorX,CursorY;
 
-static	void		(*USL_MeasureString)(char far *,word *,word *) = VW_MeasurePropString,
-					(*USL_DrawString)(char far *) = VWB_DrawPropString;
+static	void		(*USL_MeasureString)(const char far *,word *,word *) = VW_MeasurePropString,
+					(*USL_DrawString)(const char far *) = VWB_DrawPropString;
 
 static	boolean		(*USL_SaveGame)(int),(*USL_LoadGame)(int);
 static	void		(*USL_ResetGame)(void);
@@ -603,7 +603,7 @@ US_FinishTextScreen(void)
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-US_SetPrintRoutines(void (*measure)(char far *,word *,word *),void (*print)(char far *))
+US_SetPrintRoutines(void (*measure)(const char far *,word *,word *),void (*print)(const char far *))
 {
 	USL_MeasureString = measure;
 	USL_DrawString = print;
@@ -616,14 +616,14 @@ US_SetPrintRoutines(void (*measure)(char far *,word *,word *),void (*print)(char
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-US_Print(char *s)
+US_Print(const char *string)
 {
-	char	c,*se;
+	char	c,*s,*se;
 	char str[512];
 	word	w,h;
 
 	// TODO: This is a horrible hack, as gcc no longer supports -fwritable-strings
-	strcpy(str, s);
+	strcpy(str, string);
 	s = str;
 	while (*s)
 	{
@@ -683,7 +683,7 @@ US_PrintSigned(long n)
 //
 ///////////////////////////////////////////////////////////////////////////
 static void
-USL_PrintInCenter(char *s,Rect r)
+USL_PrintInCenter(const char *s,Rect r)
 {
 	word	w,h,
 			rw,rh;
@@ -703,7 +703,7 @@ USL_PrintInCenter(char *s,Rect r)
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-US_PrintCentered(char *s)
+US_PrintCentered(const char *s)
 {
 	Rect	r;
 
@@ -722,7 +722,7 @@ US_PrintCentered(char *s)
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-US_CPrintLine(char *s)
+US_CPrintLine(const char *s)
 {
 	word	w,h;
 
@@ -743,13 +743,13 @@ US_CPrintLine(char *s)
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-US_CPrint(char *s)
+US_CPrint(const char *string)
 {
-	char	c,*se;
+	char	c,*s,*se;
 	word	w,h;
 
 	char str[512];
-	strcpy(str, s);
+	strcpy(str, string);
 	s = str;
 	
 	while (*s)
@@ -1276,7 +1276,7 @@ typedef	struct	{
 					ScanCode	key;			// Key equiv
 					word		sel;			// Interaction flags (ui_XXX)
 					boolean		(*custom)(UserCall,word,word);	// Custom routine
-					char		*text;			// Text for some items
+					const char	*text;			// Text for some items
 				} UserItem;
 typedef	struct	{
 					ScanCode	key;
@@ -1542,7 +1542,7 @@ static void
 USL_DrawItem(word hiti,word hitn)
 {
 	boolean		handled,centered;
-	char		*text;
+	const char	*text;
 	word		w,h;
 	int			picup,picdown;
 	Rect		r;

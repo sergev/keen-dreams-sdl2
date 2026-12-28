@@ -248,7 +248,7 @@ void ShiftPropChar()
 {
 }
 
-void VW_DrawPropString(char *str)
+void VW_DrawPropString(const char *str)
 {
 	int oldpx = px;
 	uint8_t *screen = &vw_videomem[bufferofs + panadjust];
@@ -265,6 +265,6 @@ void ShiftMPropChar()
 {
 }
 
-void VW_DrawMPropString(char *str)
+void VW_DrawMPropString(const char *str)
 {
 }
